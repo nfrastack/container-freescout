@@ -19,7 +19,8 @@ LABEL \
 
 ARG \
     FREESCOUT_VERSION="1.8.255" \
-    FREESCOUT_REPO_URL="https://github.com/freescout-helpdesk/freescout"
+    FREESCOUT_REPO_URL="https://github.com/freescout-helpdesk/freescout" \
+    HARDEN=false
 
 COPY CHANGELOG.md /usr/src/container/CHANGELOG.md
 COPY LICENSE      /usr/src/container/LICENSE
