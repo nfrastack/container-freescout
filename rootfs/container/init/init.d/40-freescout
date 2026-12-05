@@ -1,4 +1,4 @@
-#!/command/with-contenv bash
+#!/usr/local/bin/nfx-env bash
 # SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
 #
 # SPDX-License-Identifier: MIT
@@ -20,14 +20,14 @@ if [ "${SETUP_TYPE,,}" = "auto" ]; then
 
     if laravel_db_is_populated; then
         print_info "DB schema present - running migrations only"
-        silent sudo -H -u "${NGINX_USER}" php "${NGINX_WEBROOT%/}"/artisan \
+        silent nfx exec as "${NGINX_USER}" php "${NGINX_WEBROOT%/}"/artisan \
                                                                     migrate \
                                                                         --no-interaction \
                                                                         --force
     else
         print_warn "Empty database detected - migrating + creating admin user"
         sleep 2
-        silent sudo -H -u "${NGINX_USER}" php "${NGINX_WEBROOT%/}"/artisan \
+        silent nfx exec as "${NGINX_USER}" php "${NGINX_WEBROOT%/}"/artisan \
                                                                     migrate \
                                                                         --no-interaction \
                                                                         --force
@@ -40,7 +40,7 @@ if [ "${SETUP_TYPE,,}" = "auto" ]; then
     freescout_install_modules
     laravel_env_passthrough
     for artisan_command in freescout:clear-cache config:clear storage:link freescout:after-app-update; do
-        silent sudo -H -u "${NGINX_USER}" php "${NGINX_WEBROOT%/}"/artisan "${artisan_command}" --no-interaction
+        silent nfx exec as "${NGINX_USER}" php "${NGINX_WEBROOT%/}"/artisan "${artisan_command}" --no-interaction
     done
 else
     print_warn "SETUP_TYPE='${SETUP_TYPE}' - skipping config generation, migrations, admin bootstrap"
@@ -52,7 +52,7 @@ else
     # http://localhost instead of APP_URL and fails with "Error 0".
     # Regenerate vars.js and drop the stale builds using the runtime APP_URL.
     if [ -f "${NGINX_WEBROOT%/}/artisan" ] && [ -s "${NGINX_WEBROOT%/}/.env" ]; then
-        silent sudo -H -u "${NGINX_USER}" php "${NGINX_WEBROOT%/}"/artisan \
+        silent nfx exec as "${NGINX_USER}" php "${NGINX_WEBROOT%/}"/artisan \
             freescout:clear-cache --doNotCacheConfig --no-interaction
     fi
 fi

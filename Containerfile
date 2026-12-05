@@ -112,3 +112,6 @@ RUN echo "" && \
            /build-assets
 
 COPY rootfs /
+
+# Hardened variant: single tidy call, no if-blocks. Build with --build-arg HARDEN=true.
+RUN nfx container harden

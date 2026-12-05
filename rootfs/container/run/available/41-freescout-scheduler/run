@@ -1,4 +1,4 @@
-#!/command/with-contenv bash
+#!/usr/local/bin/nfx-env bash
 # SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
 #
 # SPDX-License-Identifier: MIT
@@ -10,26 +10,28 @@ check_container_initialized
 check_service_initialized init 40-freescout
 liftoff
 
-exec s6-setuidgid "${NGINX_USER}" env HOME="$(getent passwd "${NGINX_USER}" | cut -d: -f6)" /command/with-contenv bash << ENDSCRIPT
+print_start "Starting FreeScout Scheduler"
 case "${SCHEDULER_LOG_TYPE,,}" in
     file )
-        exec >> "${SCHEDULER_LOG_PATH%/}/${SCHEDULER_LOG_FILE}" 2>&1
+        _out=(--output "${SCHEDULER_LOG_PATH%/}/${SCHEDULER_LOG_FILE}")
     ;;
     none )
-        exec > /dev/null 2>&1
+        _out=(--output /dev/null --quiet)
     ;;
-    console | *)
-        exec > /proc/1/fd/1 2>&1
+    * )
+        _out=()
     ;;
 esac
 
-_ts() { TZ="${TIMEZONE}" date +'%Y-%m-%d.%H:%M:%S'; }
-_sleep_until_next_minute() { local _secs=\$(( 10#\$(date +%S) )); sleep \$(( 60 - \$_secs )); }
-_sleep_until_next_minute
-while true; do
-    echo "\$(_ts) Scheduling Starting"
-    TZ="${TIMEZONE}" php "${NGINX_WEBROOT%/}/artisan" schedule:run --no-interaction
-    echo "\$(_ts) Scheduling Finished"
-    _sleep_until_next_minute
-done
-ENDSCRIPT
+run_daemon --prefix '[freescout-scheduler]' "${_out[@]}" --run-user "${NGINX_USER}" -- \
+    env HOME="$(getent passwd "${NGINX_USER}" | cut -d: -f6)" bash -c '
+        _ts() { TZ="${TIMEZONE}" date +%Y-%m-%d.%H:%M:%S; }
+        _sleep_until_next_minute() { local _secs=$(( 10#$(date +%S) )); sleep $(( 60 - $_secs )); }
+        _sleep_until_next_minute
+        while true; do
+            echo "$(_ts) Scheduling Starting"
+            TZ="${TIMEZONE}" php "${NGINX_WEBROOT%/}/artisan" schedule:run --no-interaction
+            echo "$(_ts) Scheduling Finished"
+            _sleep_until_next_minute
+        done
+    '

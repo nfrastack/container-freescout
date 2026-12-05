@@ -1,4 +1,4 @@
-#!/command/with-contenv bash
+#!/usr/local/bin/nfx-env bash
 # SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
 #
 # SPDX-License-Identifier: MIT
@@ -26,18 +26,19 @@ else
     _queues="emails,default"
 fi
 
-exec s6-setuidgid "${NGINX_USER}" env HOME="$(getent passwd "${NGINX_USER}" | cut -d: -f6)" /command/with-contenv bash << ENDSCRIPT
+print_start "Starting FreeScout Worker (queues: ${_queues})"
 case "${WORKER_LOG_TYPE:-${SCHEDULER_LOG_TYPE}}" in
     file )
-        exec >> "${WORKER_LOG_PATH%/}/${WORKER_LOG_FILE}" 2>&1
+        _out=(--output "${WORKER_LOG_PATH%/}/${WORKER_LOG_FILE}")
     ;;
     none )
-        exec > /dev/null 2>&1
+        _out=(--output /dev/null --quiet)
     ;;
-    console | *)
-        exec > /proc/1/fd/1 2>&1
+    * )
+        _out=()
     ;;
 esac
 
-exec env TZ="${TIMEZONE}" php "${NGINX_WEBROOT%/}/artisan" queue:work --queue="${_queues}" --sleep=5 --tries=1 --timeout=1800
-ENDSCRIPT
+run_daemon --prefix '[freescout-worker]' "${_out[@]}" --run-user "${NGINX_USER}" -- \
+    env HOME="$(getent passwd "${NGINX_USER}" | cut -d: -f6)" TZ="${TIMEZONE}" \
+        php "${NGINX_WEBROOT%/}/artisan" queue:work --queue="${_queues}" --sleep=5 --tries=1 --timeout=1800
