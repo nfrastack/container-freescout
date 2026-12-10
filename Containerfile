@@ -88,7 +88,7 @@ RUN echo "" && \
     \
     rm -rf "/container/data/freescout" && \
     nfx build repo clone "${FREESCOUT_REPO_URL}" "${FREESCOUT_VERSION}" "/container/data/freescout" && \
-    cd ${LARAVEL_INSTALL_DATA_PATH}/install && \
+    cd /container/data/freescout/install && \
     sed -i "s/env('APP_LOG', 'daily')/env('APP_LOG', 'single')/" "/container/data/freescout"/install/config/app.php && \
     cd "/container/data/freescout"/install && \
     build_assets /build-assets/src "/container/data/freescout"/install && \
