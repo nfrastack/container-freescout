@@ -85,9 +85,6 @@ RUN echo "" && \
                     FREESCOUT_BUILD_DEPS \
                     FREESCOUT_RUN_DEPS \
                     && \
-    php-ext prepare && \
-    php-ext reset && \
-    php-ext enable core && \
     \
     nfx build repo clone "${FREESCOUT_REPO_URL}" "${FREESCOUT_VERSION}" "${LARAVEL_INSTALL_DATA_PATH}" && \
     cd ${LARAVEL_INSTALL_DATA_PATH}/install && \
