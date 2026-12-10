@@ -86,6 +86,7 @@ RUN echo "" && \
                     FREESCOUT_RUN_DEPS \
                     && \
     \
+    rm -rf "${LARAVEL_INSTALL_DATA_PATH}" && \
     nfx build repo clone "${FREESCOUT_REPO_URL}" "${FREESCOUT_VERSION}" "${LARAVEL_INSTALL_DATA_PATH}" && \
     cd ${LARAVEL_INSTALL_DATA_PATH}/install && \
     sed -i "s/env('APP_LOG', 'daily')/env('APP_LOG', 'single')/" "${LARAVEL_INSTALL_DATA_PATH}"/install/config/app.php && \
