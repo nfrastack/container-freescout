@@ -20,7 +20,6 @@ LABEL \
 ARG \
     FREESCOUT_VERSION="1.8.255" \
     FREESCOUT_REPO_URL="https://github.com/freescout-helpdesk/freescout" \
-    HARDEN=false
 
 COPY CHANGELOG.md /usr/src/container/CHANGELOG.md
 COPY LICENSE      /usr/src/container/LICENSE
@@ -33,6 +32,13 @@ ENV \
     IMAGE_REPO_URL="https://github.com/nfrastack/container-freescout/"
 
 RUN echo "" && \
+    set -a && \
+    eval "$(nfx info)" && \
+    BUILD_ENV=" \
+                container/CONTAINER_ENABLE_SCHEDULING=TRUE \
+            " \
+            && \
+    nfx build log image && \
     BUILD_ENV=" \
                 10-nginx/NGINX_SITE_ENABLED=freescout \
                 20-php-fpm/PHP_MODULE_ENABLE_GNUPG=TRUE \
@@ -71,11 +77,11 @@ RUN echo "" && \
                                     git \
                               " \
                               && \
-    source /container/base/functions/container/build && \
-    container_build_log image && \
-    package update && \
-    package upgrade && \
-    package install \
+
+
+    nfx package update && \
+    nfx package upgrade && \
+    nfx package install \
                     FREESCOUT_BUILD_DEPS \
                     FREESCOUT_RUN_DEPS \
                     && \
@@ -108,11 +114,10 @@ RUN echo "" && \
     container_build_log add "FreeScout ${FREESCOUT_VERSION}" "${FREESCOUT_REPO_URL}" && \
     \
     package remove FREESCOUT_BUILD_DEPS && \
-    package cleanup && \
+    nfx package cleanup && \
+    nfx build sbom snapshot && \
     rm -rf \
            /build-assets
 
 COPY rootfs /
 
-# Hardened variant: single tidy call, no if-blocks. Build with --build-arg HARDEN=true.
-RUN nfx container harden

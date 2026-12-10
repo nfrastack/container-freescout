@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[init]
+name = 40-freescout
+manifest_version = 1
+run = sequential
+
+[step.freescout-dirs]
+op = create_folder
+path = /www/freescout
+owner = nginx:www-data
+mode = 755
+on-fail = exit
+
+[step.freescout-db-wait]
+op = wait
+type = tcp
+host = ${DB_HOST}
+port = ${DB_PORT:-3306}
+timeout = 60s
+on-fail = exit
+
+[step.freescout-migrate]
+op = exec
+run-as = nginx:www-data
+command = php /www/freescout/artisan migrate --force
+on-fail = exit
+
+[step.freescout-admin]
+[if:file:/config/.freescout-admin-created=missing]
+op = exec
+run-as = nginx:www-data
+command = php /www/freescout/artisan freescout:create-admin --first-name=${ADMIN_FIRST_NAME:-Admin} --last-name=${ADMIN_LAST_NAME:-User} --email=${ADMIN_EMAIL} --password=${ADMIN_PASS}
+on-fail = exit
+
+[step.freescout-admin-marker]
+[if:file:/config/.freescout-admin-created=missing]
+op = write_file
+file = /config/.freescout-admin-created
+text = created
+on-fail = exit

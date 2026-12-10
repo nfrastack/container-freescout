@@ -26,5 +26,4 @@ MODULES_PATH=${MODULES_PATH:-"${DATA_PATH%/}/Modules"}
 VERSION_FILE=${VERSION_FILE:-".freescout-version"}
 SITE_URL=${SITE_URL:-""}
 
-get_defaults_advanced
 CONTAINER_EXEC_BACKEND=${CONTAINER_EXEC_BACKEND:-"nfx"}
