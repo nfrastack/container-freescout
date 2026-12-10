@@ -110,9 +110,9 @@ RUN echo "" && \
            "/container/data/freescout"/.travis.yml \
            "/container/data/freescout"/tests \
            && \
-    container_build_log add "FreeScout ${FREESCOUT_VERSION}" "${FREESCOUT_REPO_URL}" && \
+    nfx build log add "FreeScout ${FREESCOUT_VERSION}" "${FREESCOUT_REPO_URL}" && \
     \
-    package remove FREESCOUT_BUILD_DEPS && \
+    nfx package remove FREESCOUT_BUILD_DEPS && \
     nfx package cleanup && \
     nfx build sbom snapshot && \
     rm -rf \
