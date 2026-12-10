@@ -86,7 +86,7 @@ RUN echo "" && \
                     FREESCOUT_RUN_DEPS \
                     && \
     \
-    rm -rf "/container/data/freescout" && \
+    rm -rf "/container/data/freescout" &&  && \
     nfx build repo clone "${FREESCOUT_REPO_URL}" "${FREESCOUT_VERSION}" "/container/data/freescout" && \
     cd /container/data/freescout && \
     sed -i "s/env('APP_LOG', 'daily')/env('APP_LOG', 'single')/" "/container/data/freescout"/config/app.php && \
