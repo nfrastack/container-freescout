@@ -88,10 +88,10 @@ RUN echo "" && \
     \
     rm -rf "/container/data/freescout" && \
     nfx build repo clone "${FREESCOUT_REPO_URL}" "${FREESCOUT_VERSION}" "/container/data/freescout" && \
-    cd /container/data/freescout/install && \
-    sed -i "s/env('APP_LOG', 'daily')/env('APP_LOG', 'single')/" "/container/data/freescout"/install/config/app.php && \
-    cd "/container/data/freescout"/install && \
-    build_assets /build-assets/src "/container/data/freescout"/install && \
+    cd /container/data/freescout && \
+    sed -i "s/env('APP_LOG', 'daily')/env('APP_LOG', 'single')/" "/container/data/freescout"/config/app.php && \
+    cd "/container/data/freescout" && \
+    build_assets /build-assets/src "/container/data/freescout" && \
     build_assets scripts && \
     mkdir -p \
                 vendor/natxet/cssmin/src \
@@ -103,12 +103,12 @@ RUN echo "" && \
                     && \
     php artisan freescout:build && \
     rm -rf \
-           "/container/data/freescout"/install/.editorconfig \
-           "/container/data/freescout"/install/.env.travis \
-           "/container/data/freescout"/install/.git* \
-           "/container/data/freescout"/install/.htaccess \
-           "/container/data/freescout"/install/.travis.yml \
-           "/container/data/freescout"/install/tests \
+           "/container/data/freescout"/.editorconfig \
+           "/container/data/freescout"/.env.travis \
+           "/container/data/freescout"/.git* \
+           "/container/data/freescout"/.htaccess \
+           "/container/data/freescout"/.travis.yml \
+           "/container/data/freescout"/tests \
            && \
     container_build_log add "FreeScout ${FREESCOUT_VERSION}" "${FREESCOUT_REPO_URL}" && \
     \
