@@ -14,12 +14,34 @@ owner = nginx:www-data
 mode = 755
 on-fail = exit
 
+[step.freescout-require-db]
+op = require
+var = DB_HOST
+message = DB_HOST is required (MySQL/MariaDB hostname, e.g. mariadb)
+
+[step.freescout-install]
+[if:file:/www/freescout/artisan=missing]
+op = exec
+command = cp -a /container/data/freescout/. /www/freescout/
+on-fail = exit
+
+[step.freescout-install-chown]
+op = exec
+command = chown -R nginx:www-data /www/freescout
+on-fail = exit
+
 [step.freescout-db-wait]
 op = wait
 type = tcp
 host = ${DB_HOST}
 port = ${DB_PORT:-3306}
 timeout = 60s
+on-fail = exit
+
+[step.freescout-env]
+[if:file:/www/freescout/.env=missing]
+op = exec
+command = sh /container/libexec/freescout-env.sh
 on-fail = exit
 
 [step.freescout-migrate]
@@ -32,7 +54,7 @@ on-fail = exit
 [if:file:/config/.freescout-admin-created=missing]
 op = exec
 run-as = nginx:www-data
-command = php /www/freescout/artisan freescout:create-admin --first-name=${ADMIN_FIRST_NAME:-Admin} --last-name=${ADMIN_LAST_NAME:-User} --email=${ADMIN_EMAIL} --password=${ADMIN_PASS}
+command = php /www/freescout/artisan freescout:create-user --role=administrator --firstName=${ADMIN_FIRST_NAME:-Admin} --lastName=${ADMIN_LAST_NAME:-User} --email=${ADMIN_EMAIL} --password=${ADMIN_PASS}
 on-fail = exit
 
 [step.freescout-admin-marker]

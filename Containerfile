@@ -62,6 +62,10 @@ RUN echo "" && \
               " \
               && \
     FREESCOUT_BUILD_DEPS_ALPINE=" \
+                                g++ \
+                                make \
+                                linux-headers \
+                                python3 \
                                 " \
                                 && \
     FREESCOUT_RUN_DEPS_ALPINE=" \
@@ -70,6 +74,10 @@ RUN echo "" && \
                               " \
                               && \
     FREESCOUT_BUILD_DEPS_DEBIAN=" \
+                                g++ \
+                                make \
+                                python3 \
+                                linux-libc-dev \
                                 " \
                                 && \
     FREESCOUT_RUN_DEPS_DEBIAN=" \
@@ -85,14 +93,15 @@ RUN echo "" && \
                     FREESCOUT_BUILD_DEPS \
                     FREESCOUT_RUN_DEPS \
                     && \
+    nfx package build node buildtime && \
     \
     rm -rf "/container/data/freescout" && \
     nfx build repo clone "${FREESCOUT_REPO_URL}" "${FREESCOUT_VERSION}" "/container/data/freescout" && \
     cd /container/data/freescout && \
     sed -i "s/env('APP_LOG', 'daily')/env('APP_LOG', 'single')/" "/container/data/freescout"/config/app.php && \
     cd "/container/data/freescout" && \
-    build_assets /build-assets/src "/container/data/freescout" && \
-    build_assets scripts && \
+    nfx build assets src /build-assets/src "/container/data/freescout" && \
+    nfx build assets scripts && \
     mkdir -p \
                 vendor/natxet/cssmin/src \
                 vendor/rap2hpoutre/laravel-log-viewer/src/controllers && \

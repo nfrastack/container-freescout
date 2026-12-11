@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: © 2026 Nfrastack <code@nfrastack.com>
+#
+# SPDX-License-Identifier: MIT
+
+[service]
+manifest_version = 1
+command = /container/libexec/freescout-queue.sh
+name = freescout-worker
+
+[restart]
+restarts = 0
+forever = true
+
+[log]
+type = console
+prefix = [freescout-worker]
