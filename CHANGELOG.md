@@ -1,3 +1,9 @@
+## 2.2.29 2026-12-12 <code at nfrastack dot com>
+
+   ### Added
+      - FreeScout 1.8.255
+
+
 ## 2.2.28 2026-12-05 <code at nfrastack dot com>
 
    ### Added
