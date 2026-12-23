@@ -30,6 +30,7 @@ This repository will build a container image for running [FreeScout](https://fre
 * [Maintenance](#maintenance)
   * [Shell Access](#shell-access)
 * [Support & Maintenance](#support--maintenance)
+* [Security](#security)
 * [License](#license)
 * [References](#references)
 
@@ -341,6 +342,12 @@ artisan tinker
 * To report bugs, submit a [Bug Report](issues/new). Usage questions will be closed as not-a-bug.
 * Feature requests are welcome but not guaranteed.
 * Updates are best-effort, with priority given to active production use and support agreements.
+
+## Security
+
+Do not report security issues in the public issue tracker. See
+[SECURITY.md](SECURITY.md) for the private reporting channels, what is in
+scope, and our disclosure policy.
 
 ## License
 
